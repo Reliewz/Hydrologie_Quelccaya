@@ -39,6 +39,10 @@ parse_datetime_column <- function(
   # Input validation
   if (!is.data.frame(df)) stop("`df` must be a data.frame or tibble.")
   if (is.null(date_column)) stop("The original name of the date column is not assigned. This prevents a later applied date conversion step.")
+  
+  if (!date_column %in% names(df)) {
+    stop(paste("`date_column`", date_column, "not found in `df`."))
+  }
   if (is.null(timezone)) stop("timezone must be specified. Example: 'America/Lima', 'Europe/Berlin'. See OlsonNames() for all valid options.")
   if (!timezone %in% OlsonNames()) stop(sprintf("'%s' is not a valid timezone. See OlsonNames() for valid options.", timezone))
   if (!date_column %in% names(df)) {

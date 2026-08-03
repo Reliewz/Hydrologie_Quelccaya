@@ -138,19 +138,19 @@ HYDRO_QC_CONFIG <- list(
     WINDOW     = 4,
     THRESHOLDS_BARO =
       list(
-      Abs_pres   = c(range = 0.01, sd = 0), #tbd threshold range & sd
-      Temp       = c(range = 0.1, sd = 0) #tbd threshold range & sd
+      Abs_pres   = c(range = 0.01, sd = NULL),
+      Temp       = c(range = 0.1, sd = NULL) 
     ),
     SOURCE_IDS   = c("21826507_QK_baro_19_11_25.csv", "21826507_QK_baro_24_03_26.csv"),
     METRIC       = "range",
     
     THRESHOLDS_WLS  = list(
-      Abs_pres   = c(range = 0.01, sd = 0), #tbd thresholds
-      Temp       = c(range = 0.1, sd = 0) #tbd thresholds
+      Abs_pres   = c(range = NULL, sd = NULL), 
+      Temp       = c(range = NULL, sd = NULL) 
     ),
     THRESHOLDS_PZ = list(
-      Abs_pres   = c(range = 0.01, sd = 0), #tbd threshold sd
-      Temp       = c(range = 0.1, sd = 0) #tbd threshold sd
+      Abs_pres   = c(range = 0.01, sd = NULL), 
+      Temp       = c(range = 0.1, sd = NULL) 
     ),
     MIN_COVERAGE = 0.5,
     SOURCE_IDS = c("21826507_QK_baro_19_11_25.csv", "21826507_QK_baro_24_03_26.csv")
@@ -160,16 +160,16 @@ HYDRO_QC_CONFIG <- list(
     FLAG_VALUE = "CVE", # Constant Value Episode: used in Kaffashzadeh (2023)
     WINDOW     = 3,
     THRESHOLDS_BARO = list(
-      Abs_pres   = c(range = 0.01, sd = 0), #tbd threshold sd
-      Temp       = c(range = 0.1, sd = 0) #tbd threshold sd
+      Abs_pres   = c(range = 0.01, sd = NULL),
+      Temp       = c(range = 0.1, sd = NULL) 
       ),
     THRESHOLDS_WLS  = list(
-      Abs_pres   = c(range = 0.01, sd = 0), #tbd thresholds
-      Temp       = c(range = 0.01, sd = 0) #tbd thresholds
+      Abs_pres   = c(range = NULL, sd = NULL), 
+      Temp       = c(range = NULL, sd = NULL) 
     ),
     THRESHOLDS_PZ = list(
-      Abs_pres   = c(range = 0.01, sd = 0), #tbd threshold sd
-      Temp       = c(range = 0.1, sd = 0) #tbd threshold sd
+      Abs_pres   = c(range = 0.01, sd = NULL),
+      Temp       = c(range = 0.1, sd = NULL) 
     ),
     MIN_COVERAGE = 0.66,
     SOURCE_IDS = c("21826507_QK_baro_19_11_25.csv", "21826507_QK_baro_24_03_26.csv")
@@ -181,14 +181,13 @@ HYDRO_QC_CONFIG <- list(
       Temp       = c(suspect = 3, erroneous = 5) # mix between AirTC and soil temperature
     ),
     THRESHOLDS_WLS  = list(
-      Abs_pres   = c(suspect = 0), #tbd threshold
-      Temp       = c(suspect = 0) # tbd threshold water temperature
+      Abs_pres   = c(suspect = NULL), #tbd threshold
+      Temp       = c(suspect = NULL)) # tbd threshold water temperature
     ),
     THRESHOLDS_PZ = list(
-      Abs_pres   = c(suspect = 0), # tbd threshold PZ soil
+      Abs_pres   = c(suspect = NULL), # tbd threshold PZ soil
       Temp       = c(suspect = 0.1, erroneous = 0.2) 
     ),
-  ),
   STEP_TEST_HOURLY = list(
     FLAG_VALUE = "STEP_EXCEEDED",
     THRESHOLDS_BARO = list(
@@ -196,15 +195,16 @@ HYDRO_QC_CONFIG <- list(
       Temp       = c(suspect = 3, erroneous = 5) # threshold reflect a compromise between AirTC and soil temperature
     ),
     THRESHOLDS_WLS  = list(
-      Abs_pres   = c(suspect = 0), #tbd threshold
-      Temp       = c(suspect = 0) # tbd threshold water temperature
+      Abs_pres   = c(suspect = NULL), #tbd threshold
+      Temp       = c(suspect = NULL) # tbd threshold water temperature
     ),
     THRESHOLDS_PZ = list(
-      Abs_pres   = c(suspect = 0), # tbd threshold PZ soil
-      Temp       = c(suspect = 0.1, erroneous = 0.2) 
+      Abs_pres   = NULL, # tbd threshold PZ soil
+      Temp = c(suspect = 0.1, erroneous = 0.2) 
     )
   )
 )
+
 
 
 

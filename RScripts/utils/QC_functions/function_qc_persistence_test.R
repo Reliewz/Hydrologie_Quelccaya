@@ -1,10 +1,9 @@
 #======================================================================
 # Script name: function_persistence_test.R
 # Function name: qc_persistence_test()
-# Date: 2026.07.19
 #======================================================================
 
-#' @title Extended Persistence Test - Quality control for hydrometeorological time series
+#' @title Traditional and Modified Persistence Test - Quality control for hydrometeorological time series
 #' 
 #' @description 
 #' Robust persistence test approach taking into consideration two test metrics to detect frozen sensor's - using the range (max - min) approach 
@@ -27,9 +26,6 @@
 #' When a new temporal window some values can not be tested. Therefore, they will be reported in \code{$coverage_problems} for manual workflows
 #' 
 #' @note 
-#' 
-#' 
-#' 
 #' The operator has to be aware of the selected test \code{metric}, as the nomenclature in the final report \code{$detection_summary} is equal
 #' for both \code{metric} options.
 #' 
@@ -77,8 +73,8 @@
 #' @param metric Character vector. Two options either "range" or "sd" to select the desired statistical metric which will be used to calculate the results for
 #' threshold comparison.
 #' @param thresholds Named list containing named numeric vectors. Containing the names of each measurement variable, has to match exactly the column name of the 
-#' respective measurement variable in \code{df} and each element must be a numeric vector.
-#' See the example provided at the end of the roxygen documentation on how to structure the input for this variable.
+#' respective measurement variable in \code{df} and each element must be a numeric vector. The exact match is important as the names define the columns with the variables
+#' that should undergo the test. See the example provided at the end of the roxygen documentation on how to structure the input for this variable.
 #' @param window numeric string. A number that determines the total amount of examined values of the sliding window. Previous time steps + the present time step.
 #' @param min_coverage A single numeric value between 0 and 1 defining the minimum required values inside the sliding temporal window where
 #' robust statistical results can be calculated and a robust distinction of a test detection is representative.
@@ -90,7 +86,7 @@
 #' For calculated result between \code{window} and \code{min_coverage} who are a decimal figure, a conservative rounding takes place. 
 #' \code{window} = 3, \code{min_coverage} = 0.5 the functions rounds to → 2 of 3 required values, not 1.5.}
 #' 
-#' @param source_column Character string. Specifying the column that contains the values provided in `source_ids`.
+#' @param source_column Character string. Specifying the column that contains the values provided in \code{source_ids}.
 #' "source_column" and "source_ids" are interdependent.
 #' @param source_ids Character string or vector defining the groups that should undergo the test. 
 #' Values usually represent file identifiers (f.e. Source.Code or Sensor ID).
@@ -170,6 +166,10 @@ qc_persistence_test <- function(df,
   }
   if (!date_column %in% names(df)) {
     stop(paste("`date_column`", date_column, "not found in `df`."))
+  }
+  
+  if (!inherits(df[[date_column]], "POSIXct")) {
+    stop(sprintf("The column '%s' must be of type POSIXct.", date_column))
   }
   
   # metric validation
@@ -315,7 +315,8 @@ qc_persistence_test <- function(df,
          .fns = ~ slider::slide_lgl( # slide_dbl function as the function argument for across to run for every measurement variable
             .x = .x, # .x the vector from the across command. means the current variable.
             # "." convention as placeholder to separate the operational area of across and slider_dbl placeholder
-            .f = ~ sum(!is.na(.)) < (min_coverage * window) | (length(.) < window), # . as we still operate inside the sliding window. How many values are inside the sliding window.
+            .f = ~ sum(!is.na(.)) < (min_coverage * window) | (length(.) < window), # . as we still operate inside the sliding window. 
+            #How many values are inside the sliding window.
             .before = window - 1, # -1 as slider counts the present examined value, as well as the previous ones.
             .after = 0),
          .names = "{.col}_coverage_problem"

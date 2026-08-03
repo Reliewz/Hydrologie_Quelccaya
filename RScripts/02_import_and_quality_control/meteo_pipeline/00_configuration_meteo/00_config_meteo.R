@@ -172,11 +172,11 @@ METEO_QC_CONFIG <- list(
     FLAG_VALUE = "CVE",
     WINDOW     = 4,
     THRESHOLDS = list(
-      AirTC     = c(range = 0.1, sd = 0),
-      RH        = c(range = 1, sd = 0),
-      WS        = c(range = 0.5, sd = 0),
-      Wind_gust = c(range = 0.1, sd = 0),
-      WD        = c(range = 10, sd = 0)
+      AirTC     = c(range = 0.1, sd = NULL),
+      RH        = c(range = 1, sd = NULL),
+      WS        = c(range = 0.5, sd = NULL),
+      Wind_gust = c(range = 0.1, sd = NULL),
+      WD        = c(range = 10, sd = NULL)
     ),
     METRIC       = "range",
     MIN_COVERAGE = 0.5
@@ -185,11 +185,11 @@ METEO_QC_CONFIG <- list(
     FLAG_VALUE = "CVE",
     WINDOW     = 3,
       THRESHOLDS = list(
-        AirTC     = c(range = 0.1, sd = 1), #sd tbd
-        RH        = c(range = 1, sd = 1), #sd tbd
-        WS        = c(range = 0.5, sd = 1),
-        Wind_gust = c(range = 0.8, sd = 1),
-        WD        = c(range = 0.1, sd = 1)
+        AirTC     = c(range = 0.1, sd = NULL),
+        RH        = c(range = 1, sd = NULL), 
+        WS        = c(range = 0.5, sd = NULL),
+        Wind_gust = c(range = 0.8, sd = NULL),
+        WD        = c(range = 0.1, sd = NULL)
       )
   ),
   STEP_TEST15 = list(

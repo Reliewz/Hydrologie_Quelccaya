@@ -81,6 +81,10 @@ qc_completeness_test <- function(df,
     stop(paste("`date_column`", date_column, "not found in `df`."))
   }
   
+  if (!inherits(df[[date_column]], "POSIXct")) {
+    stop(sprintf("The column '%s' must be of type POSIXct.", date_column))
+  }
+  
   # measurement_columns validation
   if (is.null(measurement_columns)) {
     stop(

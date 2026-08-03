@@ -104,6 +104,10 @@ qc_gross_error_check <- function(df,
     stop(paste("`date_column`", date_column, "not found in `df`."))
   }
   
+  if (!inherits(df[[date_column]], "POSIXct")) {
+    stop(sprintf("The column '%s' must be of type POSIXct.", date_column))
+  }
+  
   # thresholds validation
   if (is.null(thresholds)) {
     stop(

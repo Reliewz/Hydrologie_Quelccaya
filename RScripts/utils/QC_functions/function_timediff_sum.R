@@ -33,6 +33,14 @@ sum_timediff <- function(df,
   if (!is.data.frame(df)) stop("`df` must be a data.frame or tibble.")
   if (!id_column %in% names(df)) stop(paste0("ID column '", id_column, "' not found in df."))
   if (!date_column %in% names(df)) stop(paste0("Date column '", date_column, "' not found in df."))
+  if (!inherits(df[[date_column]], "POSIXct")) {
+    stop(sprintf("The column '%s' must be of type POSIXct.", date_column))
+  }
+  if (!is.character(date_column) || length(date_column) != 1) {
+    stop(
+      "`date_column` must be a single character string not a character vector."
+    )
+  }
   if (!timediff_column %in% names(df)) stop(paste0("time-diff column '", timediff_column, "' not found in df."))   
   
   # Symbol convertion

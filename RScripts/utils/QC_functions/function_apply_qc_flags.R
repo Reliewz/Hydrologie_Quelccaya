@@ -98,6 +98,7 @@ apply_qc_flags <- function(
   sort = FALSE,
   conflict_mode = c("stop", "overwrite", "combine")
   ) {
+  
   # ===== Input validation =====
   if (missing(df)) {
     stop("df must be supplied.")

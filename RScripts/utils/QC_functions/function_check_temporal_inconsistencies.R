@@ -79,6 +79,10 @@ check_temporal_inconsistencies <- function(
     stop("`date_col` must be a present in `df`. ")
   }
   
+  if (!inherits(df[[date_column]], "POSIXct")) {
+    stop(sprintf("The column '%s' must be of type POSIXct.", date_column))
+  }
+  
   #id col validation
   
   if (!is.null(id_col) && !id_col %in% names(df)) {
