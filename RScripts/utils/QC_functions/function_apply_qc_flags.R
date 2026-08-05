@@ -1,12 +1,6 @@
 #======================================================================
-# Scriptname: function_apply_qc_flags.R
+# Script name: function_apply_qc_flags.R
 # Function name: apply_qc_flags()
-# Goal(s): 
-  # The function assigns QC flags to the data frame: data_raw_flagged
-  # The user has to decide which flag name needs to be applied. dshould be transported into the assigned column. data_raw_flagged$Flags. To keep it generic the following string, at the beginning of the script, has been assigned:   qc_column <- "temporal_consistency, duplicates (...)"
-  # Existing QC flags will be kept untouched. If a conflict in the merging column exists the function stops and prints the conflict row.
-  # If the data set contains more than one measurement devices, an id_column needs to be assigned to add an additional distinguish logic to only the merge_col. Reflected in a group_by mechanism and a arrange mechanism
-# Date: 2025.12.08
 #======================================================================
 
 #' @title Function for customizable QC flag assignments

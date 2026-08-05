@@ -3,7 +3,7 @@
 # Function name: qc_persistence_test()
 #======================================================================
 
-#' @title Traditional and Modified Persistence Test - Quality control for hydrometeorological time series
+#' @title Traditional and Modified Persistence Test - Quality control to detect frozen sensor or sensor drift
 #' 
 #' @description 
 #' Robust persistence test approach taking into consideration two test metrics to detect frozen sensor's - using the range (max - min) approach 
@@ -12,7 +12,7 @@
 #' Two layer test design controlled by \code{metric} parameter:
 #' 1. The range of a sliding temporal window is calculated and compared to a threshold value.
 #' 2. Checks if the standard deviation, calculated from a flexible moving time window of previous time steps, is lower than an user-defined threshold value.
-#' In both scenarios Values are flagged if they do not manage to exceed the threshold value.
+#' In both scenarios Values fail the test (detected values) if they do not manage to exceed the pre-defined threshold value.
 #'
 #' @details 
 #' The function is able to process multi-sensor data sets where individual files or whole sensor groups are identified via a grouping column (e.g. Source.Code or ID).
@@ -23,23 +23,23 @@
 #' The function uses a sliding window with a customizable length.
 #' Available test metrics is the range (| max - min |) and standard deviation.
 #' 
-#' When a new temporal window some values can not be tested. Therefore, they will be reported in \code{$coverage_problems} for manual workflows
+#' When a new temporal window is formed, some values can not be tested. Therefore, they will be reported in \code{$coverage_problems} for manual review.
+#' 
+#' The function can not contain duplicates in the date column.
 #' 
 #' @note 
 #' The operator has to be aware of the selected test \code{metric}, as the nomenclature in the final report \code{$detection_summary} is equal
 #' for both \code{metric} options.
 #' 
-#' The user must be aware of the set thresholds in relation to the measured variable, environmental circumstances, location and examined time steps. (WMO, 2011)
-#' 
 #' Information to correctly interpret the percentage of detected values calculated in the final report for each variable:
-#'  1. \code{pct_detected_<var>} takes into consideration all rows inside a group. Rows that have not been tested due to \code{min_coverage} are also included.
+#'  1. \code{pct_detected_<var>} takes into consideration all values inside a group. Values that have not been tested due to \code{min_coverage} are also included.
 #'  2. This leads to a small underestimation of the percentage of detected values if many \code{coverage_problems} exist.
 #'  3. The direction of this systematic BIAS is a underestimation of the percentage of detected values for each variable.
 #'  4. To access the specific amount for each variable check \code{coverage_problems}.
 #' 
-#' the \code{thresholds} parameter is a named list and to maintain its structure is mandatory. 
-#' The names have to match exactly the column names of the tested variables in \code{df}. 
-#' Additionally, each element must be a numeric.
+#' the \code{thresholds} parameter is a named list and to maintain its structure is mandatory!
+#' The names have to match the column names of the tested measurement variables in \code{df}.
+#' Additionally, each element must be of type \code{numeric}.
 #' 
 #' Because the comparison happens between a whole number of available values and a decimal threshold, non-integer results of \code{min_coverage} * \code{window} 
 #' are effectively rounded up: 
@@ -47,34 +47,36 @@
 #' \dontrun{
 #' at \code{window} = 3, \code{min_coverage} = 0.5, the required threshold is 1.5, which only whole-number counts of 2 or more satisfy.
 #' 
-#' The test is failed if the calculated  \code{metric} < \code{thresholds}. If the exact same value is calculated than defined in \code{thresholds}
-#' the test is passed.
+#' The test is failed if the calculated  \code{metric} < \code{thresholds}. 
+#' If the calculated value and the \code{threshold} value are equal, the test is passed.
 #' 
 #' The operator decides according to the threshold set in \code{min_coverage} how many values inside the sliding window are required
 #' to maintain robust test results.
 #' 
 #' The function can be applied on a single file or station or on a master data frame containing multiple sensors separated with an identifier.
 #' If no \code{source_column} and \code{source_ids} are specified the function is applied to the whole \code{df}. Please note that this can lead to
-#' undesired test results when applied on a master data frame.
-#' If a master data frame is used \code{source_column} and \code{source_ids} need to be specified.
+#' undesired outputs when applied on a master data frame.
+#' If a master data frame is used as input, \code{source_column} and \code{source_ids} need to be specified.
 #' 
-#' The test can be executed if the time series contains NA values. They will considered in terms of decision-making. NA handling is executed as following:
+#' The test can be executed even if the time series contains \code{NA} values. \code{NA} - handling is executed as following:
 #' 
 #' 1. If the \code{min_coverage} condition is met but the value in question (last in the slider window) is \code{NA} the function returns \code{NA}.
 #' 2. If a sequence of \code{NA} values are present the sliding windows starts to form when actual measurement values are present. The values that have not been tested
 #' during the reformation of the window will be reported in \code{coverage_problems}.
 #' 
-#' The same row can appear in \code{$data} and \code{coverage_problems}. This is not an error but a possible test outcome. As the test is variable-based,
-#' a coverage problem can occur for one variable while the other has exceeded the \code{min_coverage} threshold and therefore contains a sufficient number 
-#' of values to calculate a robust test result.
+#' The same row can appear in \code{$data} and \code{coverage_problems}. This is not an error but a possible test outcome. 
+#' As the test is variable-based, inside the same row different outcomes for different measurement variables are possible.
+#' (e.g. a \code{coverage_problem} can occur for one variable while values from another variable failed the test.
+#' 
 #' 
 #' @param df master data frame, data frame or tibble
 #' @param date_column Character string. Column which contains the temporal information for the time series. Used for sort mechanism for final report in $data.
 #' @param metric Character vector. Two options either "range" or "sd" to select the desired statistical metric which will be used to calculate the results for
 #' threshold comparison.
-#' @param thresholds Named list containing named numeric vectors. Containing the names of each measurement variable, has to match exactly the column name of the 
-#' respective measurement variable in \code{df} and each element must be a numeric vector. The exact match is important as the names define the columns with the variables
-#' that should undergo the test. See the example provided at the end of the roxygen documentation on how to structure the input for this variable.
+#' @param thresholds Named list containing named numeric vectors. The names of the named list has to match the column name of the respective 
+#' measurement variable in \code{df}. 
+#' The exact match is important as the names define the selection process of the measurement variable which should undergo the test.
+#' See the example provided at the end of the roxygen documentation on how to structure the input for this variable.
 #' @param window numeric string. A number that determines the total amount of examined values of the sliding window. Previous time steps + the present time step.
 #' @param min_coverage A single numeric value between 0 and 1 defining the minimum required values inside the sliding temporal window where
 #' robust statistical results can be calculated and a robust distinction of a test detection is representative.
@@ -91,41 +93,40 @@
 #' @param source_ids Character string or vector defining the groups that should undergo the test. 
 #' Values usually represent file identifiers (f.e. Source.Code or Sensor ID).
 #' Individual files of a master data frame can be selected by providing a character vector containing their source name or another clear identifier. 
-#' Whole hydrological sensors or meteorological stations can be tested by providing a shared identification ID describing the whole sensor group.
+#' This enables testing of complete hydrological sensors or meteorological stations by providing a shared identification ID describing the whole sensor group.
 #' 
 #' @return list with a data frame and a report on how many values have been detected by the test. The generated data frame can then be used for further flagging workflows.
 #'  \describe{
-#'    \item{data}{Contains all records where at least one measurement variable did not pass the test. The variable that did not pass the test
-#'    is marked as \code{TRUE} in the test outcome column (_CVE)}
-#'    \item{detection_summary}{Contains further information how many values for each measurement variable have been detected.
-#'    On a group level (if \code{source_column} & \code{source_ids} are provided) or for the entire data frame (if not), \code{n_total_tested} reports the total 
-#'    number of tested values across all measurement variables ignoring \code{NA}, 
-#'    \code{n_total_detected} the total number of values that did not pass the test., 
-#'    \code{pct_total_detected} the respective percentage out of the previous two. (Detected values compared to the total number of examined values). 
-#'    These three column names are used identically in both scenarios (grouped and single data frame).
-#'    On a per-variable level, \code{n_group_<var>} reflects the total number of values of the respective variable.
-#'    \code{n_detected_<var>} is the total amount of detected values for the respective variable, and \code{pct_detected<var>} is the percentage of the 
-#'    detected values in relation to the total number of values examined. Both metrics are reported for each measurement column individually, 
-#'    (e.g. \code{n_detected_Abs_pres}, \code{pct_detected_Abs_pres}). 
-#'    In all statistics, rows or values where the respective measurement column(s) are \code{NA} are excluded.} 
-#'    Values that violated the min_coverage condition are included in the total, see \code{note} for the resulting reporting-BIAS. 
-#'    }
-#'    \item{coverage_problems}{Contains the rows where at least one variable could not be tested because the threshold dictated by \code{min_coverage}
-#'    was not met to achieve a a robust test result and if the sliding windows has not formed fully.
-#'    The variable causing the threshold violation can be identified as it is marked as TRUE in the column \code{<var>_coverage_problem}.
-#'    Scenarios where values will be stored in \code{Coverage_problems} are for example at the start of each data set when the sliding window is formed.
-#'    A second scenario is described when the sensor is disconnected from the logger (maintenance or data collection events) 
-#'    and a series of NA values are produced. After that series when new measurement values are recorded a new formation of the sliding window takes place.}
+#'    \item{$data}{Contains all records where at least one measurement variable did not pass the test. The variable that did not pass the test
+#'       is marked as \code{TRUE} in the respective column that ends with \code{<var>_CVE}.}
+#'    \item{$detection_summary}{Contains further information how many values for each measurement variable have been detected.
+#'       On a group level (if \code{source_column} & \code{source_ids} are provided) or for the entire data frame (if not), \code{n_total_tested} reports the total 
+#'       number of tested values across all measurement variables ignoring \code{NA}, 
+#'       \code{n_total_detected} the total number of values that did not pass the test., 
+#'       \code{pct_total_detected} the respective percentage out of the previous two. (Detected values compared to the total number of examined values). 
+#'       These three column names are used identically in both scenarios (grouped and single data frame).
+#'       On a per-variable level, \code{n_group_<var>} reflects the total number of values of the respective variable.
+#'       \code{n_detected_<var>} is the total amount of detected values for the respective variable.
+#'       \code{pct_detected<var>} is the percentage of the detected values in relation to the total number of values examined. 
+#'       All three metrics are reported for each measurement variable individually (e.g. \code{n_detected_Abs_pres}, \code{pct_detected_Abs_pres}). 
+#'       In all statistics, rows or values where the respective measurement column(s) are \code{NA} are excluded.} 
+#'       Values that violated the min_coverage condition are included in the total, see \code{note} for the resulting reporting-BIAS.}
+#'    \item{$coverage_problems}{Contains the rows where at least one variable could not be tested because the threshold condition dictated by \code{min_coverage}
+#'       was not met to achieve a robust test result.
+#'       The variable causing the threshold violation can be identified as it is marked as \code{TRUE} in the column \code{<var>_coverage_problem}.
+#'       Scenarios where values will be stored in \code{Coverage_problems} are for example at the start of each data set when the sliding window is not fully formed.
+#'       A second scenario is described when the sensor is disconnected from the logger (e.g. during maintenance or data collection events).
+#'       and a series of \code{NA} values are produced. When actual measurement values enter the window the \code{min_coverage} argument takes place.}
 #'  }
 #'  
-#' @references Approach for the two test statistics and sliding time window. Threshold values for the range version are adopted here.
+#' @references Approach for the two test statistics and sliding time window. First threshold benchmarks for the range metric are adopted here.
 #' Zahumenský, Igor, 2004. - Guidelines on Quality Control Procedures for Data from Automatic Weather Stations,
-#' Chapter 2 - BASIC QUALITY CONTROL PROCEDURES b) Page 5 - 6.
+#' Chapter 2 - BASIC QUALITY CONTROL PROCEDURES b) Page 6 - 7.
 #' Slovak Hydrometeorological Institute, Slovakia. 
 #' Originally published in: 
 #' WMO, 1993: WMO Guide on Global Data Processing System (WMO-No. 305).
 #' World Meteorological Organization, Geneva, No. 305,
-#' VI.1-VI.27, ISBN 92-63-13305-0 
+#' VI.1-VI.27, ISBN: 92-63-13305-0 
 #' 978-92-63-13305-2.
 #' 
 #' @export
@@ -134,10 +135,10 @@
 #' @seealso Documentation Workflow suggestion using the generated test result with other functions:
 #' \code{\link{apply_qc_flags}} to assign the respective QC flags using the generated \code{$data} &
 #' \code{\link{log_qc_decisions}} to generate a log file containing valuable information about the process and framework conditions.
-#' @examples Example on how to structure the named list for the \code{thresholds} parameter.
+#' @examples Example on how to structure the named list for the \code{thresholds} parameter. The names have to match the measurement column in \code{df}.
 #' \dontrun{
 #' my_thresholds <- list(
-#'   Abs_pres   = c(range = 0.2, sd = 0.2),
+#'   Abs_pres   = c(range = 0.2, sd = NULL),
 #'   Temp       = c(range = 1, sd = 1)
 #' qc_persistence_test(df = my_data, thresholds = my_thresholds)}
 
@@ -198,6 +199,14 @@ qc_persistence_test <- function(df,
   if(is.null(names(thresholds))){
     stop(
       "The `thresholds` parameter must be a named list. "
+    )
+  }
+  
+  if (anyDuplicated(names(thresholds))) {
+    stop(
+      "The names inside the named list contains duplicates. Please specify one name for each measurment variable.\n",
+      "{Exact name of the column of the measurement variable in `df` = threshold value} e.g\n",
+      "AirTC = c(range = 1, sd = 0.1), RH = c(range = 1, sd = 0.1), (...). "
     )
   }
   
@@ -321,7 +330,8 @@ qc_persistence_test <- function(df,
             .after = 0),
          .names = "{.col}_coverage_problem"
         )
-      )
+      ) |> 
+      ungroup()
             
          
     if(metric == "range") { # min_coverage rows not filtered beforehand. this would alter calculation of the sliding window. and is against the nature of the
@@ -339,7 +349,7 @@ qc_persistence_test <- function(df,
               }else { # range case
                 max(., na.rm = TRUE) - min(., na.rm = TRUE) < unname(thresholds[[dplyr::cur_column()]]["range"]) # cur_column get the name of the variable 
                 #currently processed
-                #accessing the range threshold for comparison. # unname as only the value is required not range = X.
+                #accessing the range threshold for comparison. # unname removes the name of the named vector.
                 # . as we still operate inside the sliding window. How many values are inside the sliding window.
                 }, 
               .before = window - 1, # -1 as slider counts the present examined value, as well as the previous ones. 
@@ -347,7 +357,8 @@ qc_persistence_test <- function(df,
               .complete = TRUE),
             .names = "{.col}_CVE"
           )
-        )
+        ) |> 
+        ungroup()
     
     } else{
       marked_detections_df <- coverage_problem_detected |>
@@ -367,7 +378,8 @@ qc_persistence_test <- function(df,
               .complete = TRUE),
             .names = "{.col}_CVE"
           )
-        )
+        ) |> 
+        ungroup()
       
     }
     
@@ -397,9 +409,13 @@ qc_persistence_test <- function(df,
     detection_summary <- marked_detections_df |> 
       group_by(.data[[source_column]]) |> 
       summarise( # summarise always summarises the row-based results and expresses them in a number.
-        n_total_tested     = sum(!is.na(c_across(ends_with("_CVE")))), #c_across to aggregate the statistics over multiple columns here all that end with CVE.
+        n_total_tested     = sum(!is.na(c_across(ends_with("_CVE")))), #c_across to aggregate the statistics over multiple columns.
         n_total_detected   = sum(c_across(ends_with("_CVE")), na.rm = TRUE), # na.rm ignores NA to achieve a calculation result.
-        pct_total_detected = round(n_total_detected / n_total_tested * 100, digits = 2),
+        pct_total_detected = if_else( # additional condition in case of NA series inside a certain group. prevent divide by 0.
+          n_total_tested > 0,
+          round(n_total_detected / n_total_tested * 100, digits = 2),
+          NA_real_
+        ),
         
         across( #Entering variable specific reporting workflow using across()
           .cols = ends_with("_CVE"),
@@ -483,7 +499,7 @@ qc_persistence_test <- function(df,
                 # coverage_problem okay, value in question = NA OR min coverage not reached.
                 NA # return NA for the measurement values that cant be tested.
               }else { # range case
-                max(., na.rm = TRUE) - min(., na.rm = TRUE) < unname(thresholds[[dplyr::cur_column()]]["range"]) # cur_column get the name of the variable 
+                max(., na.rm = TRUE) - min(., na.rm = TRUE) < unname(thresholds[[cur_column()]]["range"]) # cur_column get the name of the variable 
                 #currently processed
                 #accessing the range threshold for comparison. # unname as only the value is required not range = X.
                 # . as we still operate inside the sliding window. How many values are inside the sliding window.
@@ -505,7 +521,7 @@ qc_persistence_test <- function(df,
               .f = ~ if(is.na(dplyr::last(.)) || sum(!is.na(.)) < (min_coverage * window)) { # NA check before the statistical metric is calculated. For the case coverage_problem okay, value in question = NA
                 NA 
               }else {
-                sd(., na.rm = TRUE) < unname(thresholds[[dplyr::cur_column()]]["sd"]) 
+                sd(., na.rm = TRUE) < unname(thresholds[[cur_column()]]["sd"]) 
               },
               
               .before = window - 1, 
@@ -542,7 +558,11 @@ qc_persistence_test <- function(df,
       summarise( # summarise always summarises the row-based results and expresses them in a number.
         n_total_tested     = sum(!is.na(c_across(ends_with("_CVE")))), #c_across to aggregate the statistics over multiple columns here all that end with CVE.
         n_total_detected   = sum(c_across(ends_with("_CVE")), na.rm = TRUE), # na.rm ignores NA to achieve a calculation result.
-        pct_total_detected = round(n_total_detected / n_total_tested * 100, digits = 2),
+        pct_total_detected = if_else( # additional condition in case of NA series inside a certain group. prevent divide by 0.
+          n_total_tested > 0,
+          round(n_total_detected / n_total_tested * 100, digits = 2),
+          NA_real_
+        ),
           
           across( #Entering variable specific reporting workflow using across()
             .cols = ends_with("_CVE"),

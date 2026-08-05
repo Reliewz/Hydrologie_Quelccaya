@@ -220,9 +220,13 @@ qc_gross_error_check <- function(df,
       group_by(.data[[source_column]]) |> 
         summarise( # workflow numbers for each group (row-based)
           n_total_tested     = sum(!is.na(c_across(ends_with("_out_of_range")))), # Answers the question: How many rows exist in that group, without the rows where every
-    #measurement variable is NA. if_all is used as the condition when all are NA. ! to exclude them.
+          #measurement variable is NA. if_all is used as the condition when all are NA. ! to exclude them.
           n_total_detected   = sum(c_across(ends_with("_out_of_range")), na.rm = TRUE),
-          pct_total_detected = round(n_total_detected / n_total_tested * 100, digits = 2),
+          pct_total_detected = if_else( # additional condition in case of NA series inside a certain group. prevent divide by 0.
+          n_total_tested > 0,
+          round(n_total_detected / n_total_tested * 100, digits = 2),
+          NA_real_
+        ),
           
             across( # worflow for group + each variable documentation
               .cols = ends_with("_out_of_range"),
@@ -298,7 +302,11 @@ qc_gross_error_check <- function(df,
           n_total_tested     = sum(!is.na(c_across(ends_with("_out_of_range")))), # Answers the question: How many rows exist in that group, without the rows where every
           #measurement variable is NA. if_all is used as the condition when all are NA. ! to exclude them.
           n_total_detected   = sum(c_across(ends_with("_out_of_range")), na.rm = TRUE),
-          pct_total_detected = round(n_total_detected / n_total_tested * 100, digits = 2),
+          pct_total_detected = if_else( # additional condition in case of NA series inside a certain group. prevent divide by 0.
+            n_total_tested > 0,
+            round(n_total_detected / n_total_tested * 100, digits = 2),
+            NA_real_
+          ),
           
           across( # worflow for group + each variable documentation
             .cols = ends_with("_out_of_range"),

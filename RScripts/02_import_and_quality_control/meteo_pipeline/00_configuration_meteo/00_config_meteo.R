@@ -181,7 +181,7 @@ METEO_QC_CONFIG <- list(
     METRIC       = "range",
     MIN_COVERAGE = 0.5
   ),
-  PERSISTENCE_TEST60 = list(
+  PERSISTENCE_TEST_HOURLY = list(
     FLAG_VALUE = "CVE",
     WINDOW     = 3,
       THRESHOLDS = list(
@@ -195,19 +195,19 @@ METEO_QC_CONFIG <- list(
   STEP_TEST15 = list(
     FLAG_VALUE = "STEP_EXCEEDED",
     THRESHOLDS = list(
-      AirTC     = c(suspect = 3),
-      RH        = c(suspect = 10, erroneous = 15),
-      WS        = c(suspect = 10, erroneous = 20),
-      Wind_gust = c(suspect = 10, erroneous = 20)
+      AirTC     = 3,
+      RH        = 10,
+      WS        = 10,
+      Wind_gust = 10
     )
   ),
   STEP_TEST_HOURLY = list(
     FLAG_VALUE = "STEP_EXCEEDED",
     THRESHOLDS = list(
-      AirTC     = c(suspect = 3),
-      RH        = c(suspect = 10, erroneous = 15),
-      WS        = c(suspect = 10, erroneous = 20),
-      Wind_gust = c(suspect = 10, erroneous = 20)
+      AirTC     = 3,
+      RH        = 10,
+      WS        = 10,
+      Wind_gust = 10
     )
   )
 )

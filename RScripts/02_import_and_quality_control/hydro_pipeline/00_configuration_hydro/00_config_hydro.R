@@ -118,6 +118,7 @@ HYDRO_QC_CONFIG <- list(
   COMPLETENESS_TEST = list(
     FLAG_VALUE = "MISSING_VALUE"
     ),
+  
   GROSS_ERROR_CALIBRATION = list(
     FLAG_VALUE = "OUT_OF_CALIBRATION_RANGE",
     THRESHOLDS = list(
@@ -132,8 +133,8 @@ HYDRO_QC_CONFIG <- list(
       Temp       = c(lower = -20, upper = 50)
     )
   ),
-  PERSISTENCE_TEST15 = list(
-    # Temporal resolution 15 minutes
+  
+  PERSISTENCE_TEST15 = list( # Temporal resolution 15 minutes
     FLAG_VALUE = "CVE",
     WINDOW     = 4,
     THRESHOLDS_BARO =
@@ -155,7 +156,6 @@ HYDRO_QC_CONFIG <- list(
     MIN_COVERAGE = 0.5,
     SOURCE_IDS = c("21826507_QK_baro_19_11_25.csv", "21826507_QK_baro_24_03_26.csv")
     ),
-    
   PERSISTENCE_TEST_HOURLY  = list(
     FLAG_VALUE = "CVE", # Constant Value Episode: used in Kaffashzadeh (2023)
     WINDOW     = 3,
@@ -174,33 +174,34 @@ HYDRO_QC_CONFIG <- list(
     MIN_COVERAGE = 0.66,
     SOURCE_IDS = c("21826507_QK_baro_19_11_25.csv", "21826507_QK_baro_24_03_26.csv")
     ),
+  
   STEP_TEST15 = list(
     FLAG_VALUE = "STEP_EXCEEDED",
     THRESHOLDS_BARO = list(
-      Abs_pres   = c(suspect = 0.05, erroneous = 0.2),
-      Temp       = c(suspect = 3, erroneous = 5) # mix between AirTC and soil temperature
+      Abs_pres   = 0.05,
+      Temp       = 3) # mix between AirTC and soil temperature
     ),
     THRESHOLDS_WLS  = list(
-      Abs_pres   = c(suspect = NULL), #tbd threshold
-      Temp       = c(suspect = NULL)) # tbd threshold water temperature
+      Abs_pres   = NULL, #tbd threshold
+      Temp       = NULL # tbd threshold water temperature
     ),
     THRESHOLDS_PZ = list(
-      Abs_pres   = c(suspect = NULL), # tbd threshold PZ soil
-      Temp       = c(suspect = 0.1, erroneous = 0.2) 
+      Abs_pres   = NULL, # tbd threshold PZ soil
+      Temp       = 0.1 
     ),
   STEP_TEST_HOURLY = list(
     FLAG_VALUE = "STEP_EXCEEDED",
     THRESHOLDS_BARO = list(
-      Abs_pres   = c(suspect = 0.05, erroneous = 0.2),
-      Temp       = c(suspect = 3, erroneous = 5) # threshold reflect a compromise between AirTC and soil temperature
+      Abs_pres   = 0.05,
+      Temp       = 3 # threshold reflect a compromise between AirTC and soil temperature
     ),
     THRESHOLDS_WLS  = list(
-      Abs_pres   = c(suspect = NULL), #tbd threshold
-      Temp       = c(suspect = NULL) # tbd threshold water temperature
+      Abs_pres   = NULL, #tbd threshold
+      Temp       = NULL # tbd threshold water temperature
     ),
     THRESHOLDS_PZ = list(
       Abs_pres   = NULL, # tbd threshold PZ soil
-      Temp = c(suspect = 0.1, erroneous = 0.2) 
+      Temp = 0.1 
     )
   )
 )

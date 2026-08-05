@@ -6,14 +6,12 @@
   # inform the user for required dependencies and other functions required for specific variables (e.g. wind direction)
   # informs the user when more columns are defined in the configuration than existing in the data frame
   # informs the user if deviations with the number of available records used for the aggregation exist
-# Date: 2026.06.24
 #======================================================================
 
-#' @title Aggregate 15-minute meteorological or hydrological time series to hourly values
+#' @title Generic temporal aggregation function for meteorological or hydrological time series
 #'
-#' @description Aggregates 15-minute interval time series data to hourly values for one or
-#' more specified files within a master data frame. Each file is extracted by a
-#' unique identifier, aggregated independently, and substituted back into the
+#' @description Aggregates 15-minute interval time series data to hourly or daily values for one or more specified files within a master data frame.
+#' Each file is extracted by a unique identifier, aggregated independently, and substituted back into the
 #' master data frame. Aggregation functions are defined per variable in a named
 #' configuration list. Wind direction variables are supported via circular vector
 #' averaging using function \code{\link{vector_mean_wd}}.
@@ -31,7 +29,7 @@
 #'   maintenance events) are not supported by standard aggregation functions.
 #'   It is recommended to resolve or remove such columns prior to aggregation
 #'   using a completeness check.
-#' @details 
+#'   
 #' @param df A data frame or tibble containing the master data frame with
 #'   15-minute interval time series data. Must contain all columns defined in
 #'   \code{agg_config}, the \code{date_column}, and the \code{source_column}.
@@ -73,14 +71,16 @@
 #'       Returns an empty data frame if no coverage issues were detected.
 #'   }
 #'
-#' @seealso Dependencies \code{\link{vector_mean_wd}} required for the aggregation of wind direction using circular vector averaging.
 #' @author Kai Albert Zwießler
+#' 
+#' @seealso Dependencies \code{\link{vector_mean_wd}} required for the aggregation of wind direction using circular vector averaging.
 #' @export
 
 aggregate_15min_to_hourly <- function(
     df,
     agg_config,
     date_column,
+    target_resolution = c("hour", "day"),
     source_column = NULL,
     source_id    = NULL,
     min_coverage = 0.5) {
@@ -121,6 +121,9 @@ aggregate_15min_to_hourly <- function(
   if (!inherits(df[[date_column]], "POSIXct")) {
     stop(paste("Column", date_column, "must be of type POSIXct. "))
   }
+  
+  # Input validation for target resolution choices
+  target_resolution <- match.arg(target_resolution)
   
   # source_column and source_id
   if (is.null(source_column)) {

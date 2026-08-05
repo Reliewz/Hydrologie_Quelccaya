@@ -59,6 +59,7 @@ source("RScripts/utils/qc_functions/function_coordinate_transformation.R")
 source("RScripts/utils/qc_functions/function_qc_completeness_test.R")
 source("RScripts/utils/qc_functions/function_qc_gross_error_check.R")
 source("RScripts/utils/qc_functions/function_qc_persistence_test.R")
+source("RScripts/utils/qc_functions/function_qc_step_test.R")
 source("RScripts/utils/qc_functions/function_apply_qc_flags.R")
 source("RScripts/utils/qc_functions/function_log_qc_decision.R")
 
