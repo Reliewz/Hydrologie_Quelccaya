@@ -27,6 +27,8 @@
 #' 
 #' The function can not contain duplicates in the date column.
 #' 
+#' The Function itself does not apply QC flags. The output of this function can be used as the input for \code{apply_qc_flags} to apply QC flags. (see below) 
+#' 
 #' @note 
 #' The operator has to be aware of the selected test \code{metric}, as the nomenclature in the final report \code{$detection_summary} is equal
 #' for both \code{metric} options.
@@ -58,11 +60,12 @@
 #' undesired outputs when applied on a master data frame.
 #' If a master data frame is used as input, \code{source_column} and \code{source_ids} need to be specified.
 #' 
-#' The test can be executed even if the time series contains \code{NA} values. \code{NA} - handling is executed as following:
-#' 
+#' The test can be executed even if the time series contains \code{NA} values. NA - handling is executed as following:
 #' 1. If the \code{min_coverage} condition is met but the value in question (last in the slider window) is \code{NA} the function returns \code{NA}.
 #' 2. If a sequence of \code{NA} values are present the sliding windows starts to form when actual measurement values are present. The values that have not been tested
 #' during the reformation of the window will be reported in \code{coverage_problems}.
+#' 3. For the edge-case when all values of a measurement variable within a given group are \code{NA}. The function returns \code{NA} in the final summary 
+#' for this group's statistic.
 #' 
 #' The same row can appear in \code{$data} and \code{coverage_problems}. This is not an error but a possible test outcome. 
 #' As the test is variable-based, inside the same row different outcomes for different measurement variables are possible.
@@ -70,10 +73,11 @@
 #' 
 #' 
 #' @param df master data frame, data frame or tibble
-#' @param date_column Character string. Column which contains the temporal information for the time series. Used for sort mechanism for final report in $data.
+#' @param date_column Character string. Column which contains the temporal information for the time series has to be of type \code{POSIXct}. 
+#' Used for sort mechanism for final report in $data.
 #' @param metric Character vector. Two options either "range" or "sd" to select the desired statistical metric which will be used to calculate the results for
 #' threshold comparison.
-#' @param thresholds Named list containing named numeric vectors. The names of the named list has to match the column name of the respective 
+#' @param thresholds Named list containing named numeric vectors of the length 2. The names of the named list has to match the column name of the respective 
 #' measurement variable in \code{df}. 
 #' The exact match is important as the names define the selection process of the measurement variable which should undergo the test.
 #' See the example provided at the end of the roxygen documentation on how to structure the input for this variable.
@@ -95,7 +99,9 @@
 #' Individual files of a master data frame can be selected by providing a character vector containing their source name or another clear identifier. 
 #' This enables testing of complete hydrological sensors or meteorological stations by providing a shared identification ID describing the whole sensor group.
 #' 
-#' @return list with a data frame and a report on how many values have been detected by the test. The generated data frame can then be used for further flagging workflows.
+#' @return list with a data frame and a summary report on how many values have been detected by the test. Additionally a section where rows are reported not meeting
+#' the \code{min_coverage} criteria.
+#' The generated data frame can then be used for further flagging workflows.
 #'  \describe{
 #'    \item{$data}{Contains all records where at least one measurement variable did not pass the test. The variable that did not pass the test
 #'       is marked as \code{TRUE} in the respective column that ends with \code{<var>_CVE}.}

@@ -1,14 +1,12 @@
 #======================================================================
 # Script name: function_qc_gross_error_check.R
 # Function name: qc_gross_error_check
-# Date: 2026.07.12
 #======================================================================
 
 #' @title Quality control - WMO's Gross Error Check.
 #' 
 #' @description  Checks if a value of a certain measurement value is out of predefined thresholds. If that's the case the whole row
 #' is extracted and stored in a separate data frame under the following reference \code{$data}.
-#' This can be used as input for the flagging workflow with function \code{apply_qc_flags}. 
 #' Additionally, the function generates a \code{$detection_summary} report containing the total amount of tested rows, the number and percentage flagged,
 #' and the same statistic for each variable.
 #'
@@ -19,18 +17,23 @@
 #' The test is designed for fixed threshold values which are important for shorter time frames.
 #' Therefore, it differs from a climatological test using IQR for threshold ranges.
 #' 
+#' The Function itself does not apply QC flags. The output of this function can be used as the input for \code{apply_qc_flags} to apply QC flags. (see below)
+#' 
 #' @note  the \code{thresholds} parameter is a named list and to maintain its structure is mandatory. 
 #' The names have to match exactly the column names in \code{df}. Additionally, each element must be a numeric vector of length two with names "lower" and "upper".
 #' 
 #' The function ignores NA values in the statistical calculations! Neither in the reported \code{$detection_summary} nor in the \code{$data} part of the list will occur
 #' rows where all measurement columns are NA.
 #' NA values are treated separate by \code{\link{qc_completeness_test}}.
+#' For the edge-case when all values of a measurement variable within a given group are \code{NA}. The function returns \code{NA} in the final summary 
+#' for this group's statistic.
 #' 
 #' If no \code{source_column} or \code{source_ids} are provided the function is applied to the whole \code{df}.
 #' This is implemented for case the operator only has one station or one file.
 #' 
 #' @param df master data frame, data frame or tibble
-#' @param date_column Character string. Column which contains the temporal information for the time series. Used for sort mechanism for final report in $data.
+#' @param date_column Character string. Column which contains the temporal information for the time series has to be of type \code{POSIXct}. 
+#' Used for sort mechanism for final report in $data.
 #' Default: "Date".
 #' @param thresholds Named list. Containing the names of each measurement variable, has to match exactly the column name of the respective variable in \code{df}
 #' and each element must be a numeric vector of length two with names lower and upper.
@@ -42,7 +45,8 @@
 #' Individual files of a master data frame can be selected by providing a character vector containing their source name or another clear identifier. 
 #' Whole hydrological sensors or meteorological stations can be tested by providing a shared identification ID describing the whole sensor group.
 #' 
-#' @return list with a data frame and a report on how many values have been detected by the test. The generated data frame can then be used for further flagging workflows.
+#' @return list with a data frame and a summary report on how many values have been detected by the test. 
+#' The generated data frame can then be used for further flagging workflows.
 #'  \describe{
 #'    \item{data}{Contains all rows where at least one measurement variable did not pass the test.}
 #'    \item{detection_summary}{Contains further information how many values for each measurement variable have been detected.

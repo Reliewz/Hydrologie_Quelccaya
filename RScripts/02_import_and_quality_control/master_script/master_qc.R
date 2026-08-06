@@ -31,7 +31,7 @@ KEEP_INTERMEDIATE <- FALSE  # For debugging, set FALSE for production
 # ------------------------------------------------------------------------------
 cat("=== Loading Configuration ===\n")
 # Loading packages for both pipelines
-source("RScripts/01_setup/01_setup_packages.R")
+source("RScripts/02_import_and_quality_control/hydro_pipeline/00_configuration_hydro/00_setup_packages_QC.R")
 # ------------------------------------------------------------------------------
 # Load Functions
 # ------------------------------------------------------------------------------
