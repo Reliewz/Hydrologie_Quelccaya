@@ -1,16 +1,12 @@
 #======================================================================
 # Script name: utils/function_aggregate_15min_to_hourly.R
 # Function name: aggregate_15min_to_hourly
-# Goal(s): 
-  # aggregate 15 minute time steps to hourly time steps
-  # inform the user for required dependencies and other functions required for specific variables (e.g. wind direction)
-  # informs the user when more columns are defined in the configuration than existing in the data frame
-  # informs the user if deviations with the number of available records used for the aggregation exist
 #======================================================================
 
 #' @title Generic temporal aggregation function for meteorological or hydrological time series
 #'
-#' @description Aggregates 15-minute interval time series data to hourly or daily values for one or more specified files within a master data frame.
+#' @description Aggregates 15-minute interval time series data to hourly or daily values for one or more specified files 
+#' within a master data frame.
 #' Each file is extracted by a unique identifier, aggregated independently, and substituted back into the
 #' master data frame. Aggregation functions are defined per variable in a named
 #' configuration list. Wind direction variables are supported via circular vector
@@ -24,11 +20,17 @@
 #' returned \code{coverage_problems} data frame. Hours where more valid values
 #' than expected are detected cause the function to stop, as this indicates a
 #' deviation from the expected 15-minute time step.
+#' 
+#' @details 
+#'  inform the user for required dependencies when aggregating wind direction.
 #'
 #' @note Character columns (e.g. event flags from HOBO loggers during
 #'   maintenance events) are not supported by standard aggregation functions.
 #'   It is recommended to resolve or remove such columns prior to aggregation
 #'   using a completeness check.
+#'   
+#'   The hour is rounded down to the nearest integer value of the specified time unit.
+#'   (e.g. 14:05, 14:55 are all rounded down to 14:00).
 #'   
 #' @param df A data frame or tibble containing the master data frame with
 #'   15-minute interval time series data. Must contain all columns defined in
@@ -52,7 +54,7 @@
 #' @param min_coverage A single numeric value between 0 and 1 defining the
 #'   minimum proportion of valid (non-NA) measurement values required per hour
 #'   to perform the aggregation. For 15-minute data, one hour contains 4
-#'   values. A \code{min_coverage} of 0.5 requires at least 2 valid values.
+#'   values. A \code{min_coverage} of 0.5 requires at least 3 or more valid values.
 #'   Hours below or equal to this threshold are reported to the operator. Defaults to
 #'   \code{0.5}.
 #' @return A named list with two elements:

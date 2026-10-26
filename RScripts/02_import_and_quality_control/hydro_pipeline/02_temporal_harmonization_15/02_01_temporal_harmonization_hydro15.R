@@ -2,8 +2,7 @@
 # Script name: 01_02_temporal_harmonization_hydro15.R
 # Goal(s): 
   # Elimination of maintenance-related fractional time steps
- 
- # Elimination of duplicate records, based on decision making in temporal structure analysis and documentation of the decision making.
+  # Elimination of duplicate records, based on decision making in temporal structure analysis and documentation of the decision making.
   # Temporal gap filling in between records for 15 minute temporal resolution data based on the analysis of 01_1_temporal structure analysis
   # Documentation for each working step
 # Author: Kai Albert Zwießler

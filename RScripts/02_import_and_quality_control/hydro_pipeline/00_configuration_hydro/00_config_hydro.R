@@ -115,93 +115,226 @@ HYDRO_MASTER_DF_STANDARDIZED <- list(
 # -----------------------------------------------------------------------------
 # General configuration QC testing UNITS: Abs_pres = "kPa", Temp = "°C"
 HYDRO_QC_CONFIG <- list(
+  
+  # ---------------------------------------------------------------------------
+  # COMPLETENESS TEST
+  # ---------------------------------------------------------------------------
+  
   COMPLETENESS_TEST = list(
     FLAG_VALUE = "MISSING_VALUE"
-    ),
+  ),
+  
+  
+  # ---------------------------------------------------------------------------
+  # GROSS ERROR TEST - CALIBRATION RANGE
+  # ---------------------------------------------------------------------------
   
   GROSS_ERROR_CALIBRATION = list(
     FLAG_VALUE = "OUT_OF_CALIBRATION_RANGE",
+    
     THRESHOLDS = list(
-      Abs_pres   = c(lower = 69, upper = 207), # Factory calibration range HOBO U20-L sensor - conservative threshold setting.
-      Temp       = c(lower = 0, upper = 40)
+      Abs_pres = c(
+        lower = 69,
+        upper = 207
+      ), # Factory calibration range HOBO U20-L sensor - conservative threshold
+      
+      Temp = c(
+        lower = 0,
+        upper = 40
+      )
     )
   ),
+  
+  
+  # ---------------------------------------------------------------------------
+  # GROSS ERROR TEST - OPERATION RANGE
+  # ---------------------------------------------------------------------------
+  
   GROSS_ERROR_OPERATION = list(
     FLAG_VALUE = "OUT_OF_OPERATION_RANGE",
+    
     THRESHOLDS = list(
-      Abs_pres   = c(lower = 0, upper = 207), # Operation range of the HOBO U20-L sensor
-      Temp       = c(lower = -20, upper = 50)
+      Abs_pres = c(
+        lower = 0,
+        upper = 207
+      ), # Operation range of the HOBO U20-L sensor
+      
+      Temp = c(
+        lower = -20,
+        upper = 50
+      )
     )
   ),
   
-  PERSISTENCE_TEST15 = list( # Temporal resolution 15 minutes
-    FLAG_VALUE = "CVE",
-    WINDOW     = 4,
-    THRESHOLDS_BARO =
-      list(
-      Abs_pres   = c(range = 0.01, sd = NULL),
-      Temp       = c(range = 0.1, sd = NULL) 
-    ),
-    SOURCE_IDS   = c("21826507_QK_baro_19_11_25.csv", "21826507_QK_baro_24_03_26.csv"),
-    METRIC       = "range",
+  
+  # ===========================================================================
+  # PERSISTENCE TEST - 15 MINUTES
+  # ===========================================================================
+  
+  PERSISTENCE_TEST15 = list(
     
-    THRESHOLDS_WLS  = list(
-      Abs_pres   = c(range = NULL, sd = NULL), 
-      Temp       = c(range = NULL, sd = NULL) 
-    ),
-    THRESHOLDS_PZ = list(
-      Abs_pres   = c(range = 0.01, sd = NULL), 
-      Temp       = c(range = 0.1, sd = NULL) 
-    ),
-    MIN_COVERAGE = 0.5,
-    SOURCE_IDS = c("21826507_QK_baro_19_11_25.csv", "21826507_QK_baro_24_03_26.csv")
-    ),
-  PERSISTENCE_TEST_HOURLY  = list(
-    FLAG_VALUE = "CVE", # Constant Value Episode: used in Kaffashzadeh (2023)
-    WINDOW     = 3,
+    FLAG_VALUE = "CVE",
+    METRIC = "range",
+    
+    # Barometric pressure sensor
     THRESHOLDS_BARO = list(
-      Abs_pres   = c(range = 0.01, sd = NULL),
-      Temp       = c(range = 0.1, sd = NULL) 
+      Abs_pres = list(
+        range = 0,
+        sd = NULL
       ),
-    THRESHOLDS_WLS  = list(
-      Abs_pres   = c(range = NULL, sd = NULL), 
-      Temp       = c(range = NULL, sd = NULL) 
+      
+      Temp = list(
+        range = 0,
+        sd = NULL
+      )
     ),
+    
+    # Water level sensor
+    THRESHOLDS_WLS = list(
+      Abs_pres = list(
+        range = NULL,
+        sd = NULL
+      ),
+      
+      Temp = list(
+        range = NULL,
+        sd = NULL
+      )
+    ),
+    
+    # Piezometer / soil temperature
     THRESHOLDS_PZ = list(
-      Abs_pres   = c(range = 0.01, sd = NULL),
-      Temp       = c(range = 0.1, sd = NULL) 
-    ),
-    MIN_COVERAGE = 0.66,
-    SOURCE_IDS = c("21826507_QK_baro_19_11_25.csv", "21826507_QK_baro_24_03_26.csv")
+      Abs_pres = list(
+        range = 0.01,
+        sd = NULL
+      ),
+      
+      Temp = list(
+        range = 0.1,
+        sd = NULL
+      )
     ),
   
+  WINDOW = 5,
+  MIN_COVERAGE = 0.5,
+  
+  SOURCE_IDS = c(
+    "21826507_QK_baro_19_11_25.csv",
+    "21826507_QK_baro_24_03_26.csv"
+  )),
+  
+  
+  # ===========================================================================
+  # PERSISTENCE TEST - HOURLY
+  # ===========================================================================
+  
+  PERSISTENCE_TEST_HOURLY = list(
+    
+    FLAG_VALUE = "CVE",
+    WINDOW = 3,
+    
+    # Barometric pressure sensor
+    THRESHOLDS_BARO = list(
+      Abs_pres = list(
+        range = 0.01,
+        sd = NULL
+      ),
+      
+      Temp = list(
+        range = 0.1,
+        sd = NULL
+      )
+    ),
+    
+    # Water level sensor
+    THRESHOLDS_WLS = list(
+      Abs_pres = list(
+        range = NULL,
+        sd = NULL
+      ),
+      
+      Temp = list(
+        range = NULL,
+        sd = NULL
+      )
+    ),
+    
+    # Piezometer / soil temperature
+    THRESHOLDS_PZ = list(
+      Abs_pres = list(
+        range = 0.01,
+        sd = NULL
+      ),
+      
+      Temp = list(
+        range = 0.1,
+        sd = NULL
+      )
+    ),
+    
+    MIN_COVERAGE = 0.66,
+    
+    METRIC = "range"
+  ),
+  
+  
+  # ===========================================================================
+  # STEP TEST - 15 MINUTES
+  # ===========================================================================
+  
   STEP_TEST15 = list(
+    
     FLAG_VALUE = "STEP_EXCEEDED",
+    
+    SOURCE_IDS = c(
+      "21826507_QK_baro_19_11_25.csv",
+      "21826507_QK_baro_24_03_26.csv"
+    ),
+    
+    # Barometric pressure sensor
     THRESHOLDS_BARO = list(
-      Abs_pres   = 0.05,
-      Temp       = 3) # mix between AirTC and soil temperature
+      Abs_pres = 0.05,
+      Temp = 3
     ),
-    THRESHOLDS_WLS  = list(
-      Abs_pres   = NULL, #tbd threshold
-      Temp       = NULL # tbd threshold water temperature
+    
+    # Water level sensor
+    THRESHOLDS_WLS = list(
+      Abs_pres = NULL, # tbd threshold
+      Temp = NULL      # tbd threshold water temperature
     ),
+    
+    # Piezometer / soil temperature
     THRESHOLDS_PZ = list(
-      Abs_pres   = NULL, # tbd threshold PZ soil
-      Temp       = 0.1 
-    ),
+      Abs_pres = NULL, # tbd threshold PZ soil
+      Temp = 0.1
+    )
+  ),
+  
+  
+  # ===========================================================================
+  # STEP TEST - HOURLY
+  # ===========================================================================
+  
   STEP_TEST_HOURLY = list(
+    
     FLAG_VALUE = "STEP_EXCEEDED",
+    
+    # Barometric pressure sensor
     THRESHOLDS_BARO = list(
-      Abs_pres   = 0.05,
-      Temp       = 3 # threshold reflect a compromise between AirTC and soil temperature
+      Abs_pres = 0.05,
+      Temp = 3 # threshold reflects a compromise between AirTC and soil temperature
     ),
-    THRESHOLDS_WLS  = list(
-      Abs_pres   = NULL, #tbd threshold
-      Temp       = NULL # tbd threshold water temperature
+    
+    # Water level sensor
+    THRESHOLDS_WLS = list(
+      Abs_pres = NULL, # tbd threshold
+      Temp = NULL      # tbd threshold water temperature
     ),
+    
+    # Piezometer / soil temperature
     THRESHOLDS_PZ = list(
-      Abs_pres   = NULL, # tbd threshold PZ soil
-      Temp = 0.1 
+      Abs_pres = NULL, # tbd threshold PZ soil
+      Temp = 0.1
     )
   )
 )

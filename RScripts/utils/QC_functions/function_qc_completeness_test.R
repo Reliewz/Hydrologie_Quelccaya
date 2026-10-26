@@ -48,7 +48,8 @@
 #' 
 #' @references 
 #' WMO, 2011. Guide to climatological Practices (WMO-No. 100), Third Edition. ed.
-#' pp. 9–11 (Chapter 3) 
+#' pp. 9–11 (Chapter 3)
+#' ISBN: 978-92-63-10100-6
 #' World Meteorological Organization, Geneva, Switzerland.
 #' 
 #' @author Kai Albert Zwießler
@@ -149,7 +150,7 @@ qc_completeness_test <- function(df,
   filtered_df <- df |> 
     filter(.data[[source_column]] %in% source_ids)
   
-  # Determine all NA's in the filtered data frame
+  # Determine all NA's in the filtered data frame for statistics
   rows_with_NA <- filtered_df |> 
     filter(
       if_any(

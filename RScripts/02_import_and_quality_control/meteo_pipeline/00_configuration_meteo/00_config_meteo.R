@@ -155,10 +155,23 @@ METEO_MASTER_DF_STANDARDIZED <- list(
 # -----------------------------------------------------------------------------
 # General configuration QC testing
 METEO_QC_CONFIG <- list(
-  COMPLETENESS_TEST = list(FLAG_VALUE = "MISSING_VALUE"
+  
+  # ---------------------------------------------------------------------------
+  # COMPLETENESS TEST
+  # ---------------------------------------------------------------------------
+  
+  COMPLETENESS_TEST = list(
+    FLAG_VALUE = "MISSING_VALUE"
   ),
+  
+  
+  # ---------------------------------------------------------------------------
+  # GROSS ERROR CHECK
+  # ---------------------------------------------------------------------------
+  
   GROSS_ERROR_CHECK = list(
     FLAG_VALUE = "WMO_GROSS_ERROR",
+    
     THRESHOLDS = list(
       AirTC     = c(lower = -20, upper = 50),
       RH        = c(lower = 0, upper = 100),
@@ -168,45 +181,119 @@ METEO_QC_CONFIG <- list(
       WD        = c(lower = 0, upper = 355)
     )
   ),
+  
+  
+  # ===========================================================================
+  # PERSISTENCE TEST - 15 MINUTES
+  # ===========================================================================
+  
   PERSISTENCE_TEST15 = list(
+    
     FLAG_VALUE = "CVE",
-    WINDOW     = 4,
+    WINDOW = 4,
+    
     THRESHOLDS = list(
-      AirTC     = c(range = 0.1, sd = NULL),
-      RH        = c(range = 1, sd = NULL),
-      WS        = c(range = 0.5, sd = NULL),
-      Wind_gust = c(range = 0.1, sd = NULL),
-      WD        = c(range = 10, sd = NULL)
+      AirTC = list(
+        range = 0.1,
+        sd = NULL
+      ),
+      
+      RH = list(
+        range = 1,
+        sd = NULL
+      ),
+      
+      WS = list(
+        range = 0.5,
+        sd = NULL
+      ),
+      
+      Wind_gust = list(
+        range = 0.1,
+        sd = NULL
+      ),
+      
+      WD = list(
+        range = 10,
+        sd = NULL
+      )
     ),
-    METRIC       = "range",
+    
+    METRIC = "range",
     MIN_COVERAGE = 0.5
   ),
+  
+  
+  # ===========================================================================
+  # PERSISTENCE TEST - HOURLY
+  # ===========================================================================
+  
   PERSISTENCE_TEST_HOURLY = list(
+    
     FLAG_VALUE = "CVE",
-    WINDOW     = 3,
-      THRESHOLDS = list(
-        AirTC     = c(range = 0.1, sd = NULL),
-        RH        = c(range = 1, sd = NULL), 
-        WS        = c(range = 0.5, sd = NULL),
-        Wind_gust = c(range = 0.8, sd = NULL),
-        WD        = c(range = 0.1, sd = NULL)
-      )
-  ),
-  STEP_TEST15 = list(
-    FLAG_VALUE = "STEP_EXCEEDED",
+    WINDOW = 3,
+    
     THRESHOLDS = list(
-      AirTC     = 3,
-      RH        = 10,
-      WS        = 10,
+      AirTC = list(
+        range = 0.1,
+        sd = NULL
+      ),
+      
+      RH = list(
+        range = 1,
+        sd = NULL
+      ),
+      
+      WS = list(
+        range = 0.5,
+        sd = NULL
+      ),
+      
+      Wind_gust = list(
+        range = 0.8,
+        sd = NULL
+      ),
+      
+      WD = list(
+        range = 0.1,
+        sd = NULL
+      )
+    ),
+    
+    METRIC = "range",
+    MIN_COVERAGE = 0.66
+  ),
+  
+  
+  # ===========================================================================
+  # STEP TEST - 15 MINUTES
+  # ===========================================================================
+  
+  STEP_TEST15 = list(
+    
+    FLAG_VALUE = "STEP_EXCEEDED",
+    
+    THRESHOLDS = list(
+      AirTC = 3,
+      RH = 10,
+      WS = 10,
       Wind_gust = 10
     )
   ),
+  
+  
+  # ===========================================================================
+  # STEP TEST - HOURLY
+  # ===========================================================================
+  
   STEP_TEST_HOURLY = list(
+    
     FLAG_VALUE = "STEP_EXCEEDED",
+    
     THRESHOLDS = list(
-      AirTC     = 3,
-      RH        = 10,
-      WS        = 10,
+      AirTC = 3,
+      RH = 10,
+      WS = 10,
       Wind_gust = 10
     )
   )

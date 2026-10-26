@@ -11,7 +11,7 @@
 #' 
 #' Two layer test design controlled by \code{metric} parameter:
 #' 1. The range of a sliding temporal window is calculated and compared to a threshold value.
-#' 2. Checks if the standard deviation, calculated from a flexible moving time window of previous time steps, is lower than an user-defined threshold value.
+#' 2. Checks if the standard deviation, calculated from a flexible moving time window of previous time steps, is lower or equal to a user-defined threshold value.
 #' In both scenarios Values fail the test (detected values) if they do not manage to exceed the pre-defined threshold value.
 #'
 #' @details 
@@ -43,8 +43,11 @@
 #' The names have to match the column names of the tested measurement variables in \code{df}.
 #' Additionally, each element must be of type \code{numeric} and length two.
 #' 
+#' It can happen that the \code{tibble} format rounds to 1 digit after the comma while the test compares the significant didgis after the coma.
+#' There it is suggested to check the sensors resolution and to print the additional digits for in-depth analysis.
+#' 
 #' Because the comparison happens between a whole number of available values and a decimal threshold, non-integer results of \code{min_coverage} * \code{window} 
-#' are effectively rounded up: 
+#' are effectively rounded up:
 #' @examples
 #' \dontrun{
 #' at \code{window} = 3, \code{min_coverage} = 0.5, the required threshold is 1.5, which only whole-number counts of 2 or more satisfy.
@@ -75,9 +78,9 @@
 #' @param df master data frame, data frame or tibble
 #' @param date_column Character string. Column which contains the temporal information for the time series has to be of type \code{POSIXct}. 
 #' Used for sort mechanism for final report in $data.
-#' @param metric Character vector. Two options either \code{range} or \code{sd} to select the desired statistical metric which will be used to calculate the results for
-#' threshold comparison.
-#' @param thresholds Nested list - Named list containing a list with named numeric vectors of the length 2. The names of the first named list have to match the column 
+#' @param metric Character vector. Two options either \code{range} or \code{sd} to select the desired statistical metric which will be used to calculate the results for threshold comparison.
+#' @param thresholds Nested list - Named list containing a list with named numeric vectors of the length 2. 
+#' The names of the first named list have to match the column 
 #' name of the respective measurement variable in \code{df}. 
 #' The exact match is important as the names define the selection process of the measurement variable which should undergo the test.
 #' See the example provided at the end of the roxygen documentation on how to structure the input for this variable.
@@ -370,7 +373,7 @@ qc_persistence_test <- function(df,
                 #no coverage_problem, value in question (last value) = NA.
                 NA
               }else { # range case
-                max(., na.rm = TRUE) - min(., na.rm = TRUE) < unname(thresholds_valid[[dplyr::cur_column()]]["range"]) # cur_column get the name of the variable 
+                max(., na.rm = TRUE) - min(., na.rm = TRUE) <= unname(thresholds_valid[[dplyr::cur_column()]]["range"]) # cur_column get the name of the variable 
                 #currently processed
                 #accessing the range threshold for comparison. # unname removes the name of the named vector.
                 # . as we still operate inside the sliding window. How many values are inside the sliding window.
@@ -394,7 +397,7 @@ qc_persistence_test <- function(df,
                 # no coverage_problem, value in question = NA.
                 NA 
               }else {
-                sd(., na.rm = TRUE) < unname(thresholds_valid[[dplyr::cur_column()]]["sd"]) 
+                sd(., na.rm = TRUE) <= unname(thresholds_valid[[dplyr::cur_column()]]["sd"]) 
                 }, 
               .before = window - 1, 
               .after = 0,
@@ -522,7 +525,7 @@ qc_persistence_test <- function(df,
                 # coverage_problem okay, value in question = NA OR min coverage not reached.
                 NA # return NA for the measurement values that cant be tested.
               }else { # range case
-                max(., na.rm = TRUE) - min(., na.rm = TRUE) < unname(thresholds_valid[[cur_column()]]["range"]) # cur_column get the name of the variable 
+                max(., na.rm = TRUE) - min(., na.rm = TRUE) <= unname(thresholds_valid[[cur_column()]]["range"]) # cur_column get the name of the variable 
                 #currently processed
                 #accessing the range threshold for comparison. # unname as only the value is required not range = X.
                 # . as we still operate inside the sliding window. How many values are inside the sliding window.
@@ -544,7 +547,7 @@ qc_persistence_test <- function(df,
               .f = ~ if(is.na(dplyr::last(.)) || sum(!is.na(.)) < (min_coverage * window)) { # NA check before the statistical metric is calculated. For the case coverage_problem okay, value in question = NA
                 NA 
               }else {
-                sd(., na.rm = TRUE) < unname(thresholds_valid[[cur_column()]]["sd"]) 
+                sd(., na.rm = TRUE) <= unname(thresholds_valid[[cur_column()]]["sd"]) 
               },
               
               .before = window - 1, 

@@ -85,36 +85,20 @@ This supports reproducibility and transparent data governance by documenting exp
 
 ## Implemented Quality Control Tests
 
-### Completeness
+### Completeness Test
 
 * Missing value assessment
-* Completeness test
-* Functions to assess temporal completeness
 
 ### WMO Gross Error Check
 
-* Gross Error Check (Range test)
+* Gross Error Check (Range test) - Test is a value is within the sensors measurement range.
 
 ### Temporal Consistency
 
-* Traditional Persistence Test (Customizable sliding window of previous timesteps using range metric for comparison to detect a frozen sensor).
-* Modified Persistence Test (Customizable sliding window using Standard Deviation (SD) metric to detect sensor drift).
+* Traditional Persistence Test - Customizable sliding window of previous timesteps using range metric for comparison. Used to detect a frozen sensor.
+* Modified Persistence Test - Customizable sliding window using Standard Deviation (SD) metric to detect sensor drift.
 
-## Quality Control Tests Under Current Development
-
-The following station-internal quality control procedures are currently under development:
-
-### Temporal Consistency
-
-* Step-change test
-
-### Internal Consistency
-
-* Physically plausible relationships between variables and derived statistics (e.g. Tmin < Tmean < Tmax, Wind Gust ≥ Wind Speed, Air Temperature ≥ Dew Point Temperature)
-
-### Summarization
-
-* Summary-based QC diagnostics
+* Step Test - Detects abrupt shifts of the past and present timestep
 
 ## Repository Structure
 

@@ -34,6 +34,10 @@ for(col in HYDRO_MASTER_DF_FRAMEWORK$MEASUREMENT_COLUMNS){
 }
 # RESULT: No differentiation for missing_codes
 
+# ------------------------------------------------------------------------------
+# Temporal gap-analysis
+# ------------------------------------------------------------------------------
+
 # Check temporal structure of each individual data sheet with calc_time_diff and sum_timediff - this step is repeatedly used as the analysis workflow foundation
 data_hydro_standardized <- calc_time_diff(
   data_hydro_standardized,
