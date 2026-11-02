@@ -9,7 +9,8 @@ required_packages <- c(
   "stringr",    # String extraction
   "rlang",      # Symbol conversion for functions
   "readr",      # .csv Import dateparse handling
-  "tibble"      # dplyr specific data frames
+  "tibble",     # dplyr specific data frames
+  "ggplot2"     # Visualizations
 )
 
 # Install missing packages

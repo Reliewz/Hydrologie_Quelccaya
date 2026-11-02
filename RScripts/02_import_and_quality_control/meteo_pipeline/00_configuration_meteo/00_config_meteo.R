@@ -199,22 +199,22 @@ METEO_QC_CONFIG <- list(
       ),
       
       RH = list(
-        range = 1,
+        range = 0,
         sd = NULL
       ),
       
       WS = list(
-        range = 0.5,
+        range = 0,
         sd = NULL
       ),
       
       Wind_gust = list(
-        range = 0.1,
+        range = 0,
         sd = NULL
       ),
       
       WD = list(
-        range = 10,
+        range = 0,
         sd = NULL
       )
     ),
@@ -240,22 +240,22 @@ METEO_QC_CONFIG <- list(
       ),
       
       RH = list(
-        range = 1,
+        range = 0,
         sd = NULL
       ),
       
       WS = list(
-        range = 0.5,
+        range = 0,
         sd = NULL
       ),
       
       Wind_gust = list(
-        range = 0.8,
+        range = 0,
         sd = NULL
       ),
       
       WD = list(
-        range = 0.1,
+        range = 0,
         sd = NULL
       )
     ),
