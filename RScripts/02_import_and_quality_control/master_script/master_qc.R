@@ -195,9 +195,30 @@ run_pipeline <- function(mode = c("HYDRO", "METEO"), keep_intermediate = FALSE) 
   checkpoint("03_data_step.rds", expected_obj)
   
   # ------------------------------------------------------------------------------
+  # 4 Execute QC-decisions
+  # ------------------------------------------------------------------------------
+  cat("\n=== Step 3.2.2: Step Test ===\n")
+  if (mode == "METEO") {
+    source("RScripts/02_import_and_quality_control/meteo_pipeline/04_qc-decisions_original_temporal_resolution/04_qc-decision_barometer15.R")
+  }
+  if (mode == "HYDRO") {
+    source("RScripts/02_import_and_quality_control/hydro_pipeline/04_qc-decisions_original_temporal_resolution/04_qc-decision_barometer15.R")
+  }
+  
+  # Verify expected outputs were generated
+  expected_obj <- if (mode == "METEO") "master_df_meteo_flagged_cleaned" else "master_df_hydro_flagged_cleaned"
+  if (!exists(expected_obj)) {
+    stop(sprintf("ERROR: %s not created in step 4", expected_obj))
+  }
+  checkpoint("03_data_step.rds", expected_obj)
+  # ------------------------------------------------------------------------------
   # FINAL OUTPUT
   # ------------------------------------------------------------------------------
-  final_obj <- if (mode == "HYDRO") "master_df_hydro_flagged" else "master_df_meteo_flagged"
+  final_obj <- if (mode == "HYDRO") "master_df_hydro_flagged_cleaned" else "master_df_meteo_flagged_cleaned"
+  
+
+  
+ 
   
   cat("\n╔════════════════════════════════════════════════════════════╗\n")
   cat("║                  PIPELINE COMPLETE                         ║\n")

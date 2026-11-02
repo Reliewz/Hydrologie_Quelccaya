@@ -7,10 +7,10 @@
 # Input Data set:
   # hydro results persistence test 15
   # data_hydro15_persistence_test_flagged
-  # Pipeline Hydro Configuration
+  # Config Hydro
 
 # Output: 
-# Knowledge about the range of temperature deviation.
+  # Knowledge about artificial or natural persistence episodes. This analysis ist the basis for QC-decisions taken.
 #======================================================================
 source("RScripts/utils/QC_functions/analysis_qc_results/function_extract_rows.R")
 
@@ -227,20 +227,6 @@ ggsave(
 )
 
 
-
-
-
-
-
 # -------------------------------------------------
-# unbind generated list and removal of list entries with anit_join()
+# End of Analysis.
 # -------------------------------------------------
-extracted_episodes_merged <- extracted_episodes |> 
-  list_rbind() |>  # list rbind binds rows from a list together. Not variable required due to pipeline operator
-  distinct()
-
-print(extracted_episodes_merged)
-
-# removal of flag relevant episodes to create reference values for diurnal analysis
-unflagged_values <- evaluation_persistence15_flags |>
-  anti_join(extracted_episodes_merged, by = HYDRO_MASTER_DF_FRAMEWORK$DATE_COLUMN) # all rows returned that do not match extracted_episodes_merged

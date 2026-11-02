@@ -190,11 +190,11 @@ METEO_QC_CONFIG <- list(
   PERSISTENCE_TEST15 = list(
     
     FLAG_VALUE = "CVE",
-    WINDOW = 4,
+    WINDOW = 5,
     
     THRESHOLDS = list(
       AirTC = list(
-        range = 0.1,
+        range = 0,
         sd = NULL
       ),
       
@@ -235,7 +235,7 @@ METEO_QC_CONFIG <- list(
     
     THRESHOLDS = list(
       AirTC = list(
-        range = 0.1,
+        range = 0,
         sd = NULL
       ),
       
