@@ -49,7 +49,7 @@ Implemented temporal continuity workflows include:
 2. Summarization of the calculated intervals (<15, 15-60, 60-1440, >1440)
 3. Display of full records and categorization in the mentioned intervals.
 4. Gap detection and completion
-5. Aggregation from 15 minute to hourly time steps
+5. Aggregation from 15 minute to hourly or daily time steps
 
 These functions support the detection of missing observations, unexpected sampling intervals and temporal gaps.
 
@@ -95,10 +95,29 @@ This supports reproducibility and transparent data governance by documenting exp
 
 ### Temporal Consistency
 
-* Traditional Persistence Test - Customizable sliding window of previous timesteps using range metric for comparison. Used to detect a frozen sensor.
+* Persistence Test - Customizable sliding window of previous timesteps using range metric for comparison. Used to detect a sensor errors.
 * Modified Persistence Test - Customizable sliding window using Standard Deviation (SD) metric to detect sensor drift.
 
 * Step Test - Detects abrupt shifts of the past and present timestep
+
+## Post-Test Analysis
+
+The framework provides supplementary analysis functions for the detailed examination and interpretation of QC test results. These functions operate on flagged observations and support the assessment of detected anomalies before subsequent QC decisions are made.
+
+Implemented analysis workflows include:
+#### Persistence Episode Extraction
+
+A helper function for extracting temporal subsets around selected baseline observations flagged by the persistence test. It allows the examination of preceding values that contributed to the flag assignment and subsequent measurements to assess the continuation of the episodes of low-variability.
+
+#### Temporal Variability Analysis
+
+A three-step modular workflow for investigating temporal changes in hydrometeorological measurements. These analyses support the assessment of flagged observations by characterizing typical temporal variability of the specific measurement site to compare the falgged QC results in customizable temporal contexts like hours of certain months or seasonal periods.
+
+The workflow consists of:
+
+1. **Data Preparation** – Calculation of signed and absolute temporal differences at the original measurement resolution. Sub-hourly data are additionally aggregated to hourly resolution for analysis, while existing hourly data are used directly.
+2. **Statistical Analysis** – Calculation of descriptive statistics and user-defined quantiles for flexible temporal groupings (e.g. hour of day, calendar month and seasonal periods).
+3. **Visualization** – Graphical examination of distribution and temporal variability using histograms, hourly-boxplots and time series.
 
 ## Repository Structure
 
@@ -109,6 +128,7 @@ RScripts/
 ├── master_script/
 └── utils/
     └── QC_functions/
+	└── analysis_qc_results/
 
 CITATION.cff
 LICENSE
