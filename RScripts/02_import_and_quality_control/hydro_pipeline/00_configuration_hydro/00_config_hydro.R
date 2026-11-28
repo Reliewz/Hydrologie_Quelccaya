@@ -293,7 +293,7 @@ HYDRO_QC_CONFIG <- list(
     
     # Barometric pressure sensor
     THRESHOLDS_BARO = list(
-      Abs_pres = 0.05,
+      Abs_pres = 0.1,
       Temp = 3
     ),
     

@@ -38,8 +38,9 @@
 #' @param time_step Temporal resolution that is assumed for the input time series and used interval for the generation of missing time steps
 #' @examples possible entries are:
 #' "15 min", "30 min", "60 min", "1 hour" or "1 day"
-#' @param source_column Character string. Specifying the column that contains the values provided in \code{source_ids}.
-#' @param source_ids Character vector. Containing the values of \code{source_column} that identify the time series to be completed.
+#' @param source_column Character string. Specifying the column for identification.
+#' @param source_ids Character vector. Containing the values inside of \code{source_column} that further identify the data in which the time series completion
+#' occurs.
 #' 
 #' @return Returns the input data frame with missing timestamps inserted for the selected groups. Newly created observations contain \code{NA}
 #' in all measurement columns.

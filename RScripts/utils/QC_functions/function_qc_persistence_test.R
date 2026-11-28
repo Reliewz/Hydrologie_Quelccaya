@@ -64,15 +64,16 @@
 #' If a master data frame is used as input, \code{source_column} and \code{source_ids} need to be specified.
 #' 
 #' The test can be executed even if the time series contains \code{NA} values. NA - handling is executed as following:
-#' 1. If the \code{min_coverage} condition is met but the value in question (last in the slider window) is \code{NA} the function returns \code{NA}.
-#' 2. If a sequence of \code{NA} values are present the sliding windows starts to form when actual measurement values are present. The values that have not been tested
-#' during the reformation of the window will be reported in \code{coverage_problems}.
+#' 1. If the \code{min_coverage} condition is met but the value in question (last in the slider window) is \code{NA} the function returns \code{NA} in the final
+#' summary.
+#' 2. If a sequence of \code{NA} values are present the sliding windows starts to form when actual measurement values are present, using the \code{min_coverage}
+#' logic. The values that have not been tested during the reformation of the window will be reported in \code{coverage_problems}.
 #' 3. For the edge-case when all values of a measurement variable within a given group are \code{NA}. The function returns \code{NA} in the final summary 
 #' for this group's statistic.
 #' 
-#' The same row can appear in \code{$data} and \code{coverage_problems}. This is not an error but a possible test outcome. 
-#' As the test is variable-based, inside the same row different outcomes for different measurement variables are possible.
-#' (e.g. a \code{coverage_problem} can occur for one variable while values from another variable failed the test.
+#' The same row can appear in \code{$data} and \code{coverage_problems}. This is not an error but a possible test report. 
+#' As the test is variable-based, one variable can be successfully tested, resulting in a report inside the \code{$data} bin, while another
+#' variable of the same row (time step) can fail to meet the \code{min_coverage} requirements.
 #' 
 #' 
 #' @param df master data frame, data frame or tibble
@@ -100,7 +101,7 @@
 #' @param source_ids Character string or vector defining the groups that should undergo the test. 
 #' Values usually represent file identifiers (f.e. Source.Code or Sensor ID).
 #' Individual files of a master data frame can be selected by providing a character vector containing their source name or another clear identifier. 
-#' This enables testing of complete hydrological sensors or meteorological stations by providing a shared identification ID describing the whole sensor group.
+#' This enables the testing of complete hydrological sensors or meteorological stations by providing a shared identification ID unifying the whole sensor group.
 #' 
 #' @return list with a data frame and a summary report on how many values have been detected by the test. Additionally a section where rows are reported not meeting
 #' the \code{min_coverage} criteria.
