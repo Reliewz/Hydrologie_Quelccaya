@@ -67,6 +67,14 @@
 #'   to calculate, expressed as values between 1 and 100.
 #'   Defaults to \code{c(5, 25, 75, 95)}.
 #'
+#' @param resolution Character string specifying the temporal resolution
+#'   used for the analysis. Must be explicitly specified as either
+#'   `"aggregated"` or `"original"`. If `"aggregated"` is selected, the
+#'   hourly aggregated dataset is used if available. If no separate hourly
+#'   aggregated dataset exists because the original input data are already
+#'   hourly, the original-resolution dataset is used instead. If `"original"`
+#'   is selected, the original-resolution dataset is used.   
+#'   
 #' @return A named list containing separate statistical results
 #'   for \code{delta} and \code{abs_delta}, or their hourly
 #'   equivalents (\code{hourly_delta} and \code{hourly_abs_delta}).
@@ -107,7 +115,8 @@
 statistics_temporal_variability_analysis <- function(
     preparation_result,
     grouping = "hour",
-    percentiles = c(5, 25, 75, 95)
+    percentiles = c(5, 25, 75, 95),
+    resolution
     ){
 
   # Input validation
@@ -152,6 +161,17 @@ statistics_temporal_variability_analysis <- function(
     stop("`percentiles` must be a numeric vector containing unique values between 1 and 100.")
   }
   
+  # resolution validation
+  if (missing(resolution) ||
+      !is.character(resolution) ||
+      length(resolution) != 1 ||
+      is.na(resolution) ||
+      !resolution %in% c("aggregated", "original")) {
+    stop(
+      "`resolution` must be explicitly specified as either 'aggregated' or 'original'. ",
+      call. = FALSE
+    )
+  }
   
   # required columns validation
   required_columns <- c(
@@ -179,11 +199,11 @@ statistics_temporal_variability_analysis <- function(
   for (name in names(data_frames)) {
     
     current_df <- data_frames[[name]]$df
-    required_columns <- data_frames[[name]]$required
+    current_required_columns <- data_frames[[name]]$required
     
     if (!is.null(current_df)) {
       
-      missing_columns <- setdiff(required_columns, names(current_df))
+      missing_columns <- setdiff(current_required_columns, names(current_df))
       
       if (length(missing_columns) > 0) {
         stop(
@@ -201,7 +221,7 @@ statistics_temporal_variability_analysis <- function(
   
   # selecting data source and corresponding variables
   
-  if (!is.null(preparation_result$hourly_aggregated)) {
+  if (resolution == "aggregated" && !is.null(preparation_result$hourly_aggregated)) {
     
     input_df <- preparation_result$hourly_aggregated
     
