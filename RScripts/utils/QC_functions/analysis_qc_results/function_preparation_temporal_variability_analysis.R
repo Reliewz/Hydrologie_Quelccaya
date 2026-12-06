@@ -347,18 +347,19 @@ preparation_temporal_variability_analysis <- function(
       stop("`period_mapping` must be a named character vector. ")
     }
     
-    if(anyDuplicated(names(period_mapping)) || anyNA(period_mapping) || any(period_mapping == "")){
+    if(anyDuplicated(names(period_mapping)) || anyNA(period_mapping) || any(!nzchar(trimws(period_mapping)))){ #nzchar also detects sign chains which consist completely out of spacebar signs. More robust compared to any(period_mapping == "").
       stop("`period_mapping` must contain unique month names and non-empty period values. ")
     }
     
     month_numbers <- as.numeric(names(period_mapping))
     
-    if (anyNA(month_numbers) || any(month_numbers %% 1 != 0) || any(month_numbers < 1 | month_numbers > 12)) {
-      stop("The names of `period_mapping` must be whole numbers from 1 to 12, representing the 12 months of the year. ")
+    if (anyNA(month_numbers) || any(month_numbers %% 1 != 0)) {
+      stop("The names of `period_mapping` must be whole numbers representing months. ")
     }
-  }
-  
-  
+    
+    if (!setequal(month_numbers, 1:12)) {
+      stop("`period_mapping` must contain an assignment for all 12 months of the year. ")
+    }
 
 
   # Filter master df if source_ids are provided

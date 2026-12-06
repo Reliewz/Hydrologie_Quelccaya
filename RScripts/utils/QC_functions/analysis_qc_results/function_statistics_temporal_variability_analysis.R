@@ -168,8 +168,7 @@ statistics_temporal_variability_analysis <- function(
       is.na(resolution) ||
       !resolution %in% c("aggregated", "original")) {
     stop(
-      "`resolution` must be explicitly specified as either 'aggregated' or 'original'. ",
-      call. = FALSE
+      "`resolution` must be explicitly specified as either 'aggregated' or 'original'. "
     )
   }
   
@@ -181,6 +180,7 @@ statistics_temporal_variability_analysis <- function(
     "hour"
   )
   
+  # column validation in case period is provided
   if ("period" %in% grouping) {
     required_columns <- c(required_columns, "seasonal_information")
   }
