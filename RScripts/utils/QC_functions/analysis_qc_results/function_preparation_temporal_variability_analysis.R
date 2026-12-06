@@ -347,7 +347,7 @@ preparation_temporal_variability_analysis <- function(
       stop("`period_mapping` must be a named character vector. ")
     }
     
-    if(anyDuplicated(names(period_mapping)) || anyNA(period_mapping) || any(!nzchar(trimws(period_mapping)))){ #nzchar also detects sign chains which consist completely out of spacebar signs. More robust compared to any(period_mapping == "").
+    if(anyDuplicated(names(period_mapping)) || anyNA(period_mapping) || any(!nzchar(trimws(period_mapping)))){ #nzchar & trimws also detects sign chains which consist completely out of space-bar signs. More robust compared to any(period_mapping == "").
       stop("`period_mapping` must contain unique month names and non-empty period values. ")
     }
     

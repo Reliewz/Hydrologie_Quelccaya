@@ -144,7 +144,7 @@ statistics_temporal_variability_analysis <- function(
     stop("Invalid `grouping`. Choose from 'hour', 'month' and 'period'.")
   }
   
-  # mapping grouping variables to actual column names
+  # connecting the grouping assignment "period" to the correct column name "seasonal_information"
   grouping_columns <- ifelse(
     grouping == "period",
     "seasonal_information",
