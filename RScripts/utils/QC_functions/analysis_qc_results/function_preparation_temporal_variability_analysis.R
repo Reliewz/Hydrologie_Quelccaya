@@ -360,6 +360,7 @@ preparation_temporal_variability_analysis <- function(
     if (!setequal(month_numbers, 1:12)) {
       stop("`period_mapping` must contain an assignment for all 12 months of the year. ")
     }
+  }
 
 
   # Filter master df if source_ids are provided

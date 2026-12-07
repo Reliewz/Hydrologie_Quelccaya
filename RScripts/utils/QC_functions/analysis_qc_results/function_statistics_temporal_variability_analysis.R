@@ -4,9 +4,9 @@
 #======================================================================
 
 
-#' Calculate Statistics of Temporal Variability
+#' @title Calculate Statistics of Temporal Variability
 #'
-#' Calculates descriptive statistics for signed temporal differences
+#' @description Calculates descriptive statistics for signed temporal differences
 #' (\code{delta}) and their absolute values (\code{abs_delta}),
 #' grouped by selected temporal variables.
 #'
