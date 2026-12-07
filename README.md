@@ -111,13 +111,15 @@ A helper function for extracting temporal subsets around selected baseline obser
 
 #### Temporal Variability Analysis
 
-A three-step modular workflow for investigating temporal changes in hydrometeorological measurements. These analyses support the assessment of flagged observations by characterizing typical temporal variability of the specific measurement site to compare the falgged QC results in customizable temporal contexts like hours of certain months or seasonal periods.
+A three-step modular workflow for investigating temporal changes in hydrometeorological measurements. It supports the assessment of flagged observations by characterizing typical temporal variability at individual measurement sites and comparing flagged QC results against natural variability across different temporal contexts (e.g. hours of the day, calendar months or seasonal periods).
 
 The workflow consists of:
 
-1. **Data Preparation** – Calculation of signed and absolute temporal differences at the original measurement resolution. Sub-hourly data are additionally aggregated to hourly resolution for analysis, while existing hourly data are used directly.
-2. **Statistical Analysis** – Calculation of descriptive statistics and user-defined quantiles for flexible temporal groupings (e.g. hour of day, calendar month and seasonal periods).
-3. **Visualization** – Graphical examination of distribution and temporal variability using histograms, hourly-boxplots and time series.
+1. **Data Preparation** – Calculation of signed and absolute temporal differences at the original measurement resolution. Sub-hourly data are additionally aggregated to hourly resolution, while existing hourly data are used directly. Temporal information, including optional seasonal classifications, is retained for subsequent analyses.
+2. **Statistical Analysis** – Calculation of descriptive statistics and user-defined quantiles to characterize temporal variability across flexible temporal groupings (e.g. hour of day, calendar month and seasonal periods).
+3. **Visualization** – Graphical examination of temporal variability using histograms, boxplots and time series. These plots support the interpretation of variability distributions and temporal patterns and can be further customized by the user.
+
+The modular structure allows statistical and graphical analyses to be performed independently using the same prepared data.
 
 ## Repository Structure
 
